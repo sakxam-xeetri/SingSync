@@ -98,6 +98,7 @@ int currentFontIndex = 2;
 //    Each entry = one OLED screen.  Use \n for line breaks.
 //    Auto-advances based on timing below.
 const char *DEFAULT_LYRICS[] = {
+  "♫ ♫ ♫",                                 // Intro: humming
   "DEHLEEZ PE\nMERE DIL KI",
   "JO RAKHE HAIN\nTUNE KAADAM",
   "TERE NAAM PE\nMERI ZINDAGI",
@@ -110,14 +111,15 @@ const char *DEFAULT_LYRICS[] = {
 
 // Duration in milliseconds for each screen before auto-advancing
 const unsigned long SCREEN_DURATIONS[] = {
-  5000,  // Screen 1: 5 seconds
-  5000,  // Screen 2: 5 seconds
-  4000,  // Screen 3: 4 seconds
-  4000,  // Screen 4: 4 seconds
-  4000,  // Screen 5: 4 seconds
-  5000,  // Screen 6: 5 seconds
-  4000,  // Screen 7: 4 seconds
-  5000   // Screen 8: 5 seconds (loops back to start)
+  5000,   // Intro (humm humm): 5 seconds
+  10000,  // Screen 1: 10 seconds
+  5000,   // Screen 2: 5 seconds
+  3000,   // Screen 3: 3 seconds
+  4000,   // Screen 4: 4 seconds
+  4000,   // Screen 5: 4 seconds
+  4000,   // Screen 6: 4 seconds
+  5000,   // Screen 7: 5 seconds
+  5000    // Screen 8: 5 seconds (loops back to intro)
 };
 
 const int DEFAULT_LINE_COUNT = sizeof(DEFAULT_LYRICS) / sizeof(DEFAULT_LYRICS[0]);
