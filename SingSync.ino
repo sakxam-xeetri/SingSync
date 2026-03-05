@@ -112,10 +112,10 @@ const char *DEFAULT_LYRICS[] = {
 // Duration in milliseconds for each screen before auto-advancing
 const unsigned long SCREEN_DURATIONS[] = {
   5000,   // Intro (humm humm): 5 seconds
-  10000,  // Screen 1: 10 seconds
-  5000,   // Screen 2: 5 seconds
-  3000,   // Screen 3: 3 seconds
-  4000,   // Screen 4: 4 seconds
+  5000,  // Screen 1: 10 seconds
+  4000,   // Screen 2: 5 seconds
+  4000,   // Screen 3: 3 seconds
+  3000,   // Screen 4: 4 seconds
   4000,   // Screen 5: 4 seconds
   4000,   // Screen 6: 4 seconds
   5000,   // Screen 7: 5 seconds
@@ -126,7 +126,7 @@ const int DEFAULT_LINE_COUNT = sizeof(DEFAULT_LYRICS) / sizeof(DEFAULT_LYRICS[0]
 
 // Auto-play state
 unsigned long screenStartTime = 0;
-bool autoPlayEnabled = true;
+bool autoPlayEnabled = false;  // Manual control via web portal
 
 void loadDefaultLyrics() {
   lineCount   = 0;
@@ -139,9 +139,8 @@ void loadDefaultLyrics() {
   if (lineCount > 0) {
     formatWrappedLines(lyrics[0]);
     startTransition(-1);
-    screenStartTime = millis();  // start auto-play timer
   }
-  Serial.printf("[BOOT] Loaded %d default lyric lines (auto-play enabled)\n", lineCount);
+  Serial.printf("[BOOT] Loaded %d default lyric lines (manual control)\n", lineCount);
 }
 
 // ── Section 4 : Webpage HTML (PROGMEM) ─────────────────────
@@ -450,7 +449,6 @@ void handleSend() {
   if (lineCount > 0) {
     formatWrappedLines(lyrics[0]);
     startTransition(-1);
-    screenStartTime = millis();
   }
 
   server.send(200, "text/plain", String(lineCount) + " lines loaded");
@@ -463,7 +461,6 @@ void handleNext() {
     currentLine++;
     formatWrappedLines(lyrics[currentLine]);
     startTransition(-1);
-    screenStartTime = millis();  // reset auto-play timer
   }
   server.send(200, "text/plain", String("Line ") + (currentLine + 1) + "/" + lineCount);
   Serial.printf("[NEXT] line %d/%d\n", currentLine + 1, lineCount);
@@ -475,7 +472,6 @@ void handlePrev() {
     currentLine--;
     formatWrappedLines(lyrics[currentLine]);
     startTransition(1);
-    screenStartTime = millis();  // reset auto-play timer
   }
   server.send(200, "text/plain", String("Line ") + (currentLine + 1) + "/" + lineCount);
   Serial.printf("[PREV] line %d/%d\n", currentLine + 1, lineCount);
@@ -783,21 +779,6 @@ void loop() {
   server.handleClient();                  // non-blocking
 
   unsigned long now = millis();
-  
-  // Auto-play: advance to next screen when duration expires
-  if (autoPlayEnabled && lineCount > 0 && animState == IDLE) {
-    unsigned long elapsed = now - screenStartTime;
-    if (elapsed >= SCREEN_DURATIONS[currentLine]) {
-      // Auto-advance to next screen
-      currentLine++;
-      if (currentLine >= lineCount) currentLine = 0;  // loop back to start
-      formatWrappedLines(lyrics[currentLine]);
-      startTransition(-1);
-      screenStartTime = now;
-      Serial.printf("[AUTO] advancing to line %d/%d\n", currentLine + 1, lineCount);
-    }
-  }
-
   if (now - lastFrameMillis < FRAME_INTERVAL) return;  // frame-rate limiter
   lastFrameMillis = now;
 
